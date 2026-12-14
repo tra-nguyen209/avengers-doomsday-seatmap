@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ ghế Avengers Doomsday</title>
+<meta name="claude:search" content="Sơ đồ ghế phòng chiếu Onyx cho buổi Afterwork xem phim Avengers: Doomsday của Scandinavian Software Park. Bấm vào từng ghế để xem tên, công ty và combo bỏng nước của người ngồi, hoặc gõ tên vào ô tìm kiếm để biết ai ngồi ghế nào. Giao diện sáng giống bản đồ rạp phim, kèm quy tắc trả ghế và lịch check-in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&subset=latin-ext&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: light cinema hall, map on the left, search and seat details on the right. */
+:root{--bg:#FAFAF4;--panel:#ffffff;--line:#e6e3da;--ink:#010031;--mute:#5f6280;--single:#64ce91;--double:#FDD761;--accent:#FC6C54;--hit:#6470F6;--screen:#FFEC9B;--font:'Poppins',Arial,system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hit);outline-offset:2px}
+h1,h2,h3{margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:20px 20px 8px;max-width:1280px;margin:0 auto}
+.brand{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.brand img{height:44px;width:auto;flex:none;order:2}
+.top .kicker{color:var(--accent);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.top h1{font-size:clamp(24px,4vw,36px);font-weight:800;margin-top:4px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mute)}
+.chip b{color:var(--ink);font-weight:600}
+</style>
+<header class="top">
+  <div class="brand">
+    <img src="logo.png" alt="Scandinavian Software Park by Monterro">
+    <div>
+      <div class="kicker">Afterwork at the Movies · Galaxy CineX Hanoi Centre</div>
+      <h1>Sơ đồ ghế phòng Onyx · Avengers: Doomsday</h1>
+    </div>
+  </div>
+  <div class="meta">
+    <span class="chip"><b>Thứ Sáu 18/12/2026</b></span>
+    <span class="chip">Check-in từ <b>11:30</b></span>
+    <span class="chip">Mini game <b>11:45</b></span>
+    <span class="chip">Vào rạp <b>12:00</b></span>
+    <span class="chip" id="countChip"></span>
+  </div>
+</header>
+
+<style>
+.main{max-width:1280px;margin:0 auto;padding:12px 20px 32px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.hall{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 12px rgba(1,0,49,.05)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.lg-s{background:var(--single)}.lg-d{background:var(--double);border:1px solid #e0b53a}.lg-e{border:1.5px dashed #a9adc4}.lg-h{background:var(--hit)}
+.mapwrap{overflow-x:auto;padding-bottom:6px}
+.map{min-width:620px}
+.row{display:grid;align-items:center}
+.row .lbl{font-weight:700;color:var(--mute);font-size:13px;text-align:center}
+.r18{grid-template-columns:28px repeat(18,1fr)}
+.r17{grid-template-columns:28px repeat(17,1fr);width:calc(28px + (100% - 28px) * 17 / 18)}
+.r14{grid-template-columns:28px repeat(14,1fr)}
+.band{display:grid;grid-template-columns:calc(28px + (100% - 28px) * 14 / 18) 1fr}
+.cell{padding:2px}
+.seat{display:block;width:100%;aspect-ratio:1/1;border-radius:6px;border:1.5px solid transparent;font-size:11px;font-weight:600;cursor:pointer;padding:0;color:#063b1f;background:var(--single);transition:transform .12s,opacity .15s,box-shadow .15s}
+.seat:hover{transform:scale(1.12)}
+.seat.dbl{background:var(--double);color:#4a3600}
+.seat.empty{background:transparent;border:1.5px dashed #b4b8cf;color:#8d92b0;cursor:default}
+.seat.empty:hover{transform:none}
+.seat.dim{opacity:.22}
+.seat.hit{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--hit);transform:scale(1.1);z-index:2;position:relative}
+.seat.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink);transform:scale(1.14);position:relative;z-index:3}
+.couple{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;background:rgba(253,215,97,.28);border:1px solid #e0b53a;border-radius:9px;padding:3px;margin:2px}
+.couple .cell{padding:1px}
+.entr{align-self:stretch;margin:4px 0 4px 10px;border-left:3px solid var(--ink);border-top:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:12px;letter-spacing:.05em;color:#e0402a;text-align:center}
+.aisle{height:22px}
+.foot{display:flex;align-items:center;gap:12px;margin-top:16px}
+.exit{border:3px solid var(--ink);color:#e0402a;font-weight:700;font-size:12px;letter-spacing:.05em;padding:10px 12px;border-radius:2px}
+.screen{flex:1;background:var(--screen);color:var(--ink);text-align:center;font-weight:800;font-size:13px;letter-spacing:.14em;padding:8px;border-radius:4px}
+.dir{color:var(--mute);font-size:12px;text-align:center;margin:6px 0 10px}
+</style>
+<main class="main">
+  <section class="hall" aria-label="Sơ đồ ghế">
+    <div class="legend">
+      <span><i class="lg-s"></i>Ghế đơn</span><span><i class="lg-d"></i>Ghế đôi (hàng H)</span><span><i class="lg-e"></i>Ghế trống</span><span><i class="lg-h"></i>Kết quả tìm kiếm</span>
+    </div>
+    <div class="dir">Phía cuối phòng · hàng H</div>
+    <div class="mapwrap"><div class="map" id="map"></div></div>
+  </section>
+
+<style>
+.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 12px rgba(1,0,49,.05)}
+.card h2{font-size:15px;font-weight:700;margin-bottom:10px}
+.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.field::placeholder{color:#8d92b0}
+.filters{display:flex;flex-direction:column;gap:8px}
+.results{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto}
+.results button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;border-radius:8px;padding:7px 8px;cursor:pointer}
+.results button:hover{background:var(--bg)}
+.results .tag{flex:none;min-width:40px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-weight:700;font-size:12px;padding:2px 6px}
+.results .nm{font-weight:600;font-size:14px}
+.results .co{color:var(--mute);font-size:12px}
+.nores{color:var(--mute);font-size:13px;margin-top:10px}
+.detail .code{display:inline-block;font-size:30px;font-weight:800;line-height:1;color:var(--single)}
+.detail .code{color:#2e9c63}.detail .code.d{color:#c98f00}
+.detail .nm{font-size:18px;font-weight:700;margin-top:8px}
+.detail dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+.detail dt{color:var(--mute)}.detail dd{margin:0}
+.detail .x{float:right;background:none;border:1px solid var(--line);border-radius:8px;width:30px;height:30px;cursor:pointer;color:var(--mute)}
+.hint{color:var(--mute);font-size:13px}
+@media (max-width:900px){
+ .main{grid-template-columns:1fr}
+ .side{position:static}
+ .detail.open{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;box-shadow:0 10px 40px rgba(1,0,49,.25)}
+}
+</style>
+  <aside class="side">
+    <div class="card">
+      <h2>Tìm người hoặc ghế</h2>
+      <div class="filters">
+        <input class="field" id="q" type="search" placeholder="Gõ tên, công ty hoặc số ghế (vd. E7)" autocomplete="off" aria-label="Tìm kiếm">
+        <select class="field" id="co" aria-label="Lọc theo công ty"></select>
+      </div>
+      <ul class="results" id="results"></ul>
+      <div class="nores" id="nores" hidden>Không tìm thấy kết quả phù hợp.</div>
+    </div>
+    <div class="card detail" id="detail">
+      <p class="hint" id="hint">Bấm vào một ghế trên sơ đồ để xem người ngồi, công ty và combo bỏng nước.</p>
+      <div id="dbody" hidden></div>
+    </div>
+  </aside>
+</main>
+
+<style>
+.notes{max-width:1280px;margin:0 auto;padding:0 20px 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.notes .card{padding:20px}
+.notes h2{font-size:17px;margin-bottom:12px}
+.notes ol,.notes ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.notes li{max-width:62ch}
+.notes b{font-weight:600}
+.badge{display:inline-block;background:var(--ink);color:#fff;font-weight:800;border-radius:6px;padding:1px 8px}
+.tm{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+<section class="notes" aria-label="Ghi chú">
+  <div class="card">
+    <h2>Quy tắc trả ghế</h2>
+    <ol>
+      <li>Trả ghế theo thứ tự đăng ký. Người đăng ký sớm hơn được ngồi gần trung tâm và hàng đẹp hơn.</li>
+      <li>Thứ tự ưu tiên các hàng: <b>E, F, G, D, H, C, B, A</b>.</li>
+      <li>Trong mỗi hàng, trả từ giữa ra hai bên: 7, 8, 6, 9, 5, 10... (hàng C, B, A có 17 ghế nên đi từ ghế 9 ra).</li>
+      <li>Ghế đôi (hàng H): hai người cùng giới tính ngồi cạnh nhau.</li>
+      <li>Mọi người có thể chủ động đổi ghế cho nhau mà không cần liên hệ BTC.</li>
+      <li>Nếu muốn chuyển sang ghế trống, vui lòng báo <b>Trà Nguyễn - Monterro</b> để sắp xếp lại tên vào vị trí mới (ví dụ người ngồi C1 hoặc C17 muốn lên B8 hoặc B10).</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Check-in và nhận bỏng nước</h2>
+    <ul>
+      <li><span class="tm">11:30</span> Bắt đầu check-in và nhận bỏng nước tại Galaxy CineX, tầng 3 tòa Nam, Hanoi Centre, 175 Nguyễn Thái Học.</li>
+      <li><span class="tm">11:45</span> Mini game nhỏ ngoài sảnh.</li>
+      <li><span class="badge">Mang theo thẻ nhân viên</span> để nhân viên rạp cho vào trong.</li>
+      <li><span class="tm">12:00</span> Mở cửa vào phòng Onyx. Mọi người ngồi đúng số ghế của mình. Phim chiếu từ 12:00 đến 14:35.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+var DATA=[{"rank": 1, "name": "Đàm Quang Huy", "company": "Bliksund", "row": "E", "num": 7, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 2, "name": "Nguyễn Tuấn Long", "company": "Bliksund", "row": "E", "num": 8, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 3, "name": "Vũ Ngọc Trang", "company": "Monterro", "row": "E", "num": 6, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 4, "name": "Trần Vũ Hiệp", "company": "Monterro", "row": "E", "num": 9, "combo": "Không đăng ký combo"}, {"rank": 5, "name": "Hoàng Văn Cương", "company": "Pythagoras", "row": "E", "num": 5, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 6, "name": "Nguyễn Việt Hùng", "company": "Lumera", "row": "E", "num": 10, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 7, "name": "Lê Việt Hải", "company": "Nimblr", "row": "E", "num": 4, "combo": "1 bỏng + 1 nước: Mirinda"}, {"rank": 8, "name": "Vũ Đình Dương", "company": "Viedoc", "row": "E", "num": 11, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 9, "name": "Nguyễn Thế Việt", "company": "Lumera", "row": "E", "num": 3, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 10, "name": "Nguyễn Thanh Tùng", "company": "Viedoc", "row": "E", "num": 12, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 11, "name": "Nguyễn Xuân Dương", "company": "Bliksund", "row": "E", "num": 2, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 12, "name": "Trần Thị Thu Hương", "company": "Lumera", "row": "E", "num": 13, "combo": "1 bỏng + 2 nước (share): Pepsi + Pepsi"}, {"rank": 13, "name": "Nguyễn Văn Linh", "company": "Caspeco", "row": "E", "num": 1, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 14, "name": "Nguyễn Ngọc Tú", "company": "Lumera", "row": "E", "num": 14, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 15, "name": "Đặng Thị Ngọc Hương", "company": "Lumera", "row": "F", "num": 7, "combo": "Không đăng ký combo"}, {"rank": 16, "name": "Cao Thanh Hà", "company": "Lumera", "row": "F", "num": 8, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 17, "name": "Hoàng Anh Tuấn", "company": "Lumera", "row": "F", "num": 6, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 18, "name": "Nguyễn Bá Nghĩa", "company": "Monterro", "row": "F", "num": 9, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 19, "name": "Nguyễn Mạnh Tuấn", "company": "MaintMaster", "row": "F", "num": 5, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 20, "name": "Đinh Hoàng Long", "company": "Lumera", "row": "F", "num": 10, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 21, "name": "Phạm Trung Hiếu", "company": "Lumera", "row": "F", "num": 4, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 22, "name": "Thái Anh Tú", "company": "Milient", "row": "F", "num": 11, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 23, "name": "Đặng Quang Hợp", "company": "MaintMaster", "row": "F", "num": 3, "combo": "Không đăng ký combo"}, {"rank": 24, "name": "Lê Mạnh Tuấn", "company": "Nimblr", "row": "F", "num": 12, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 25, "name": "Nguyễn Duy Khiêm", "company": "Bliksund", "row": "F", "num": 2, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 26, "name": "Phạm Ngọc Điệp", "company": "Lumera", "row": "F", "num": 13, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 27, "name": "Nguyễn Hồng Hào", "company": "Monterro", "row": "F", "num": 1, "combo": "1 bỏng + 1 nước: chưa chọn nước"}, {"rank": 28, "name": "Bùi Việt Cường", "company": "Milient", "row": "F", "num": 14, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 29, "name": "Phạm Thị Phương Uyên", "company": "Viedoc", "row": "G", "num": 7, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 30, "name": "Nguyễn Hải Phương", "company": "Monterro", "row": "G", "num": 8, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 31, "name": "Trần Thị Giang", "company": "Monterro", "row": "G", "num": 6, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 32, "name": "Hoàng Minh Sơn", "company": "Milient", "row": "G", "num": 9, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 33, "name": "Nguyễn Hữu Chung", "company": "Caspeco", "row": "G", "num": 5, "combo": "1 bỏng + 2 nước (share): Mirinda + 7Up"}, {"rank": 34, "name": "Lương Hà Linh", "company": "Monterro", "row": "G", "num": 10, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 35, "name": "Đỗ Thanh Tùng", "company": "Trapets", "row": "G", "num": 4, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 36, "name": "Hoàng Phú Quý", "company": "MaintMaster", "row": "G", "num": 11, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 37, "name": "Bùi Đình Tường", "company": "Projektportalen", "row": "G", "num": 3, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 38, "name": "Phạm Ngọc Hải", "company": "Lumera", "row": "G", "num": 12, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 39, "name": "Nguyễn Thị Cẩm Trà", "company": "Monterro", "row": "G", "num": 1, "combo": "1 bỏng + 2 nước (chung với Lê Thị Thu Hương): Pepsi + Nước suối"}, {"rank": 40, "name": "Lê Thị Thu Hương", "company": "Monterro", "row": "G", "num": 2, "combo": "Dùng chung combo với Nguyễn Thị Cẩm Trà"}, {"rank": 41, "name": "Đàm Thu Hoàng", "company": "Projektportalen", "row": "G", "num": 13, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 42, "name": "Hoàng Hà", "company": "Trapets", "row": "G", "num": 14, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 43, "name": "Doãn Trường Ninh", "company": "Trapets", "row": "D", "num": 7, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 44, "name": "Nguyễn Hà Tuấn", "company": "Projektportalen", "row": "D", "num": 8, "combo": "1 bỏng + 1 nước: Mirinda"}, {"rank": 45, "name": "Đoàn Minh Thăng", "company": "Milient", "row": "D", "num": 6, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 46, "name": "Nguyễn Đức Việt", "company": "Trapets", "row": "D", "num": 9, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 47, "name": "Lê Tuấn Anh", "company": "MaintMaster", "row": "D", "num": 5, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 48, "name": "Lê Bảo Khánh", "company": "Caspeco", "row": "D", "num": 10, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 49, "name": "Nguyễn Tiến Dũng", "company": "Nimblr", "row": "D", "num": 4, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 50, "name": "Phạm Nhật Anh", "company": "Nimblr", "row": "D", "num": 11, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 51, "name": "Lê Trung Hiếu", "company": "Viedoc", "row": "D", "num": 3, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 52, "name": "Trần Văn Nam", "company": "Lumera", "row": "D", "num": 12, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 53, "name": "Vương Minh Vũ", "company": "TimeEdit", "row": "D", "num": 2, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 54, "name": "Đinh Công Thuật", "company": "Matilda Foodtech", "row": "D", "num": 13, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 55, "name": "Vũ Như Tuấn", "company": "Matilda Foodtech", "row": "D", "num": 1, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 56, "name": "Vũ Thị Thu", "company": "TimeEdit", "row": "H", "num": 9, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 57, "name": "Nguyễn Mạnh Hùng", "company": "Matilda Foodtech", "row": "H", "num": 7, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 58, "name": "Nguyễn Diệu Hằng", "company": "Matilda Foodtech", "row": "H", "num": 10, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 59, "name": "Trương Thị Xuân Mai", "company": "Matilda Foodtech", "row": "H", "num": 11, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 60, "name": "Vũ Đăng Khoa", "company": "Pythagoras", "row": "H", "num": 8, "combo": "Không đăng ký combo"}, {"rank": 61, "name": "Trịnh Triệu Hiếu", "company": "Bliksund", "row": "H", "num": 5, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 62, "name": "Nguyễn Tiến Trung", "company": "Lumera", "row": "H", "num": 6, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 63, "name": "Đào Văn Đức", "company": "Pythagoras", "row": "H", "num": 13, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 64, "name": "Nguyễn Thành Chung", "company": "Pythagoras", "row": "H", "num": 14, "combo": "Không đăng ký combo"}, {"rank": 65, "name": "Trần Mạnh Cường", "company": "Lumera", "row": "H", "num": 3, "combo": "1 bỏng + 1 nước: Mirinda"}, {"rank": 66, "name": "Nguyễn Lê Nam Anh", "company": "Caspeco", "row": "H", "num": 4, "combo": "1 bỏng + 1 nước: Mirinda"}, {"rank": 67, "name": "Hứa Hoàng Linh", "company": "Milient", "row": "H", "num": 15, "combo": "1 bỏng + 2 nước (share): Pepsi + Nước suối"}, {"rank": 68, "name": "Nguyễn Thúy Quỳnh", "company": "Lumera", "row": "H", "num": 12, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 69, "name": "Chử Quỳnh Phương", "company": "Viedoc", "row": "H", "num": 1, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 70, "name": "Đỗ Thị Thu Hường", "company": "Viedoc", "row": "H", "num": 2, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 71, "name": "Nguyễn Duy Tài", "company": "Trapets", "row": "H", "num": 16, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 72, "name": "Nguyễn Thị Kim Duyên", "company": "Trapets", "row": "H", "num": 17, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 73, "name": "Ngô Thị Vân Anh", "company": "Trapets", "row": "H", "num": 18, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 74, "name": "Trần Xuân Tùng", "company": "Trapets", "row": "D", "num": 14, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 75, "name": "Phùng Thị Phấn", "company": "Trapets", "row": "C", "num": 9, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 76, "name": "Nguyễn Thu Hương", "company": "Viedoc", "row": "C", "num": 8, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 77, "name": "Trần Bá Tiến", "company": "Viedoc", "row": "C", "num": 10, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 78, "name": "Nguyễn Văn Hưng", "company": "Viedoc", "row": "C", "num": 7, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 79, "name": "Trần Mạnh Tuấn", "company": "TimeEdit", "row": "C", "num": 11, "combo": "Không đăng ký combo"}, {"rank": 80, "name": "Vũ Hoàng Anh", "company": "Trapets", "row": "C", "num": 6, "combo": "1 bỏng + 1 nước: 7Up"}, {"rank": 81, "name": "Nguyễn Văn Tùng", "company": "Viedoc", "row": "C", "num": 12, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 82, "name": "Lê Thùy An", "company": "Matilda Foodtech", "row": "C", "num": 5, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 83, "name": "Phạm Đức Minh", "company": "Caspeco", "row": "C", "num": 13, "combo": "1 bỏng + 2 nước (share): 7Up + Nước suối"}, {"rank": 84, "name": "Phạm Tuấn Dũng", "company": "Caspeco", "row": "C", "num": 4, "combo": "1 bỏng + 2 nước (share): Pepsi + Nước suối"}, {"rank": 85, "name": "Nguyễn Văn Huy", "company": "Lumera", "row": "C", "num": 14, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 86, "name": "Phạm Thị Thạch Thảo", "company": "Lumera", "row": "C", "num": 3, "combo": "1 bỏng + 1 nước: Nước suối"}, {"rank": 87, "name": "Lê Công Biển", "company": "Viedoc", "row": "C", "num": 15, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 88, "name": "Lê Quang Hưng", "company": "Caspeco", "row": "C", "num": 2, "combo": "1 bỏng + 2 nước (share): Nước suối + Mirinda"}, {"rank": 89, "name": "Nguyễn Việt Linh", "company": "Scandinavian Software Park", "row": "C", "num": 16, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 90, "name": "Nguyễn Thùy Lan", "company": "Umbraco", "row": "C", "num": 1, "combo": "1 bỏng + 1 nước: Pepsi"}, {"rank": 91, "name": "Nguyễn Trạc Ninh", "company": "Lumera", "row": "C", "num": 17, "combo": "1 bỏng + 1 nước: Pepsi"}];
+(function(){
+  var TOTAL=DATA.length;
+  var by={};DATA.forEach(function(p){by[p.row+p.num]=p});
+  var ROWS=[
+    {r:'H',n:18,cls:'r18',dbl:true},
+    {r:'G',n:14,cls:'r14',band:1},{r:'F',n:14,cls:'r14',band:1},{r:'E',n:14,cls:'r14',band:1},{r:'D',n:14,cls:'r14',band:1},
+    {r:'C',n:17,cls:'r17',gap:1},{r:'B',n:17,cls:'r17'},{r:'A',n:17,cls:'r17'}
+  ];
+  function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
+  function seatBtn(r,n){
+    var p=by[r+n],b=document.createElement('button');
+    b.type='button';b.className='seat'+(r==='H'?' dbl':'')+(p?'':' empty');
+    b.textContent=n;b.dataset.k=r+n;
+    b.setAttribute('aria-label','Ghế '+r+n+(p?', '+p.name:', trống'));
+    var c=document.createElement('div');c.className='cell';c.appendChild(b);return c;
+  }
+  function rowEl(d){
+    var el=document.createElement('div');el.className='row '+d.cls;
+    var l=document.createElement('div');l.className='lbl';l.textContent=d.r;el.appendChild(l);
+    if(d.dbl){
+      for(var a=d.n;a>=1;a-=2){var cp=document.createElement('div');cp.className='couple';cp.appendChild(seatBtn(d.r,a));cp.appendChild(seatBtn(d.r,a-1));el.appendChild(cp)}
+    }else{for(var n=d.n;n>=1;n--)el.appendChild(seatBtn(d.r,n))}
+    return el;
+  }
+  var map=document.getElementById('map'),band=null;
+  ROWS.forEach(function(d){
+    if(d.gap){var a=document.createElement('div');a.className='aisle';map.appendChild(a)}
+    if(d.band){
+      if(!band){
+        band=document.createElement('div');band.className='band';
+        var st=document.createElement('div');st.id='stack';band.appendChild(st);
+        var en=document.createElement('div');en.className='entr';en.innerHTML='<span>ENTRANCE</span><span aria-hidden="true">↓</span>';band.appendChild(en);
+        map.appendChild(band);
+      }
+      document.getElementById('stack').appendChild(rowEl(d));
+    }else map.appendChild(rowEl(d));
+  });
+  var foot=document.createElement('div');foot.className='foot';
+  foot.innerHTML='<div class="exit">EXIT</div><div class="screen">SCREEN ONYX</div>';
+  map.appendChild(foot);
+
+  var coSel=document.getElementById('co'),q=document.getElementById('q'),res=document.getElementById('results'),nores=document.getElementById('nores');
+  var cos={};DATA.forEach(function(p){cos[p.company]=(cos[p.company]||0)+1});
+  coSel.innerHTML='<option value="">Tất cả công ty ('+TOTAL+')</option>'+Object.keys(cos).sort().map(function(c){return '<option value="'+c+'">'+c+' ('+cos[c]+')</option>'}).join('');
+  document.getElementById('countChip').innerHTML='<b>'+TOTAL+'</b> người tham dự';
+
+  var sel=null;
+  function matches(){
+    var t=norm(q.value).trim(),c=coSel.value;
+    if(!t&&!c)return null;
+    return DATA.filter(function(p){
+      if(c&&p.company!==c)return false;
+      if(!t)return true;
+      return norm(p.name).indexOf(t)>-1||norm(p.company).indexOf(t)>-1||(p.row+p.num).toLowerCase()===t.replace(/\s/g,'');
+    });
+  }
+  function paint(){
+    var m=matches(),keys={};
+    if(m)m.forEach(function(p){keys[p.row+p.num]=1});
+    var all=map.querySelectorAll('.seat');
+    for(var i=0;i<all.length;i++){
+      var k=all[i].dataset.k;
+      all[i].classList.toggle('hit',!!m&&!!keys[k]);
+      all[i].classList.toggle('dim',!!m&&!keys[k]);
+      all[i].classList.toggle('sel',k===sel);
+    }
+    res.innerHTML='';
+    if(!m){nores.hidden=true;return}
+    nores.hidden=m.length>0;
+    m.slice(0,30).forEach(function(p){
+      var li=document.createElement('li'),b=document.createElement('button');b.type='button';
+      b.innerHTML='<span class="tag"></span><span><span class="nm"></span><br><span class="co"></span></span>';
+      b.children[0].textContent=p.row+p.num;b.querySelector('.nm').textContent=p.name;b.querySelector('.co').textContent=p.company;
+      b.onclick=function(){select(p.row+p.num,true)};
+      li.appendChild(b);res.appendChild(li);
+    });
+  }
+  function partner(p){
+    if(p.row==='H'){var n=p.num%2?p.num+1:p.num-1;return by['H'+n]}
+    if(p.name==='Nguyễn Thị Cẩm Trà')return by['G2'];
+    if(p.name==='Lê Thị Thu Hương')return by['G1'];
+    return null;
+  }
+  var dbody=document.getElementById('dbody'),hint=document.getElementById('hint'),detail=document.getElementById('detail');
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function select(k,scroll){
+    sel=k;var p=by[k];
+    if(!p){sel=null;dbody.hidden=true;hint.hidden=false;detail.classList.remove('open');paint();return}
+    var pt=partner(p);
+    hint.hidden=true;dbody.hidden=false;detail.classList.add('open');
+    dbody.innerHTML='<button type="button" class="x" id="xb" aria-label="Đóng">✕</button>'
+      +'<span class="code'+(p.row==='H'?' d':'')+'">'+k+'</span>'
+      +'<div class="nm">'+esc(p.name)+'</div>'
+      +'<dl><dt>Công ty</dt><dd>'+esc(p.company)+'</dd>'
+      +'<dt>Combo</dt><dd>'+esc(p.combo)+'</dd>'
+      +(pt?'<dt>Ngồi cạnh</dt><dd>'+esc(pt.name)+' ('+pt.row+pt.num+')</dd>':'')
+      +'<dt>Đăng ký</dt><dd>Thứ '+p.rank+' trên '+TOTAL+' (1 là sớm nhất)</dd></dl>';
+    document.getElementById('xb').onclick=function(){select(null)};
+    paint();
+    if(scroll){var s=map.querySelector('[data-k="'+k+'"]');if(s&&s.scrollIntoView)s.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
+  }
+  map.addEventListener('click',function(e){var b=e.target.closest('.seat');if(b)select(b.dataset.k)});
+  q.addEventListener('input',paint);coSel.addEventListener('change',paint);
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'){var m=matches();if(m&&m.length)select(m[0].row+m[0].num,true)}});
+  paint();
+})();
+</script>
+</body>
+</html>
